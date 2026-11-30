@@ -1,0 +1,56 @@
+# 知识账本 KnowLedger
+
+多项目并行团队的知识问答 Agent Harness（比赛原型）。设计说明见上级目录的 `赛题05_比赛方案.md`。
+
+> 仓库内的团队、项目、人名、数值全部是虚构的模拟材料。
+
+## 当前进度
+
+| 模块 | 状态 |
+|---|---|
+| 陷阱设计表与知识时间线（`docs/陷阱设计表.md`） | 已起草，待本人审定 |
+| 模拟语料 33 篇（`kb/raw/`、`kb/incoming/`） | 已起草，待本人审定 |
+| 卡片数据模型、范围快照、知识库读取、体检（`core/`） | 已实现 |
+| 问答核心的确定性环节：检索（`core/kb/search.py`）、证据包与登记簿（`core/context/evidence.py`）、裁决与行为决策表（`core/runtime/policy.py`）、输出校验与保底模板（`core/guards/output.py`） | 已实现 |
+| 运行对象、中断与恢复、确认单与提案存储（`core/runtime/state.py`） | 已实现 |
+| 编排引擎：13 个阶段、降级、预算、运行记录（`core/runtime/engine.py`） | 已实现 |
+| 模型调用与三个 Prompt（`core/llm.py`、`core/prompts/`、`core/skills/`） | 已实现，**未用真实模型验证** |
+| 标准卡片集 42 张（`eval/gold_cards/`，由 `eval/build_gold_cards.py` 生成） | 已起草，待本人审定 |
+| 命令行入口（`app_cli.py`，含离线模式） | 已实现 |
+| 测试 | 64 个通过 |
+| 接入流水线（抽取、比对、提案） | 未开始，需要模型密钥 |
+| 飞书适配器 | 未开始，需要飞书应用 |
+| 测试集与测评 | 未开始 |
+
+## 运行
+
+```bash
+# 不需要密钥，马上能试（回答由保底模板生成）
+.venv/Scripts/python app_cli.py --offline --user u_linxia "星闻摘要最多多少字？"
+
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt   # Windows
+.venv/Scripts/python -m pytest -q                         # 跑测试
+.venv/Scripts/python -m core.kb.lint --as-of 2026-12-02   # 知识库体检
+```
+
+模型与飞书的密钥写在 `.env`（参照 `.env.example`），不要提交到版本库。
+
+## 目录
+
+```
+kb/           知识文件，唯一事实源
+  raw/        原文层：模拟的产品文档、方案、纪要、周报、群聊摘录
+  incoming/   演示时才接入的新材料
+  cards/      卡片层（由接入流水线生成、经人审核后入库）
+  registry.yaml  项目、成员、负责人登记
+core/         Harness 核心，不依赖飞书
+  models.py   卡片与范围快照
+  kb/         知识库读取与体检
+  harness.yaml  Harness 配置
+ingest/       接入流水线
+adapters/     飞书与本地替身
+eval/         测试集、基线、评审；gold_cards/ 标准卡片集
+docs/         陷阱设计表、贡献日志
+tests/        确定性测试
+```

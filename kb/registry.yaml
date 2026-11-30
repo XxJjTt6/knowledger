@@ -1,0 +1,43 @@
+# 项目、成员、负责人的登记。与飞书治理台的"项目登记"表保持一致。
+# 全部为模拟数据：团队、项目、人名均为虚构。
+
+team:
+  name: 内容消费 AI 产运组（模拟）
+  knowledge_admin: u_linxia        # 知识管理员（轮值）
+  general_owner: u_zhoulan         # 通用层负责人
+
+projects:
+  general:
+    name: 团队通用
+    aliases: [通用, 团队规范, 全组]
+    owner: u_zhoulan
+  p1:
+    name: 星闻·AI 摘要
+    aliases: [星闻, 星闻摘要, AI 摘要, 资讯摘要, XW]
+    owner: u_chenmo
+    feishu: {chat_id: null, wiki_node: null}
+  p2:
+    name: 青柠·AI 听书
+    aliases: [青柠, 青柠听书, AI 听书, 听书, QN]
+    owner: u_wangyiwei
+    feishu: {chat_id: null, wiki_node: null}
+  p3:
+    name: 橙果·短剧 AI 搜
+    aliases: [橙果, 橙果短剧, 短剧 AI 搜, AI 搜, 推荐理由, CG]
+    owner: u_lixiang
+    feishu: {chat_id: null, wiki_node: null}
+
+users:
+  u_zhoulan:   {name: 周岚,   role: 团队负责人,       projects: [p1, p2, p3]}
+  u_chenmo:    {name: 陈默,   role: 星闻产品负责人,   projects: [p1]}
+  u_linxia:    {name: 林夏,   role: 星闻运营,         projects: [p1]}
+  u_wangyiwei: {name: 王一苇, role: 青柠产品负责人,   projects: [p2]}
+  u_zhaoqing:  {name: 赵青,   role: 青柠运营,         projects: [p2]}
+  u_lixiang:   {name: 李想,   role: 橙果产品负责人,   projects: [p3]}
+  u_sunyue:    {name: 孙悦,   role: 橙果运营,         projects: [p3]}
+  u_wutong:    {name: 吴桐,   role: 安全,             projects: []}
+  u_zhengyan:  {name: 郑言,   role: 法务,             projects: []}
+
+# 可见性约定：
+#   team     全组可见（默认。跨项目协作需要互相看得到）
+#   project  仅该项目成员可见（如商务合作条款）

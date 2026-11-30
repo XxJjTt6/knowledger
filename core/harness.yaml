@@ -1,0 +1,39 @@
+# Harness 配置：一份文件声明全部行为。改任何一项都会改变配置哈希，运行记录里会记下来。
+harness_version: h1
+
+models:
+  router:            {env: LLM_MODEL_LIGHT,  thinking: disabled}
+  judge_sufficiency: {env: LLM_MODEL_LIGHT,  thinking: disabled}
+  answer:            {env: LLM_MODEL_ANSWER, thinking: enabled}
+  fallback:          {env: LLM_MODEL_LIGHT,  thinking: disabled}
+
+prompts:
+  router: prompts/router.v1.md
+  sufficiency: prompts/sufficiency.v1.md
+  answer: prompts/answer.v1.md
+
+skills: [rule_lookup, progress, history, compare, judgement, contribute]
+
+retrieval:
+  ladder: [exact_key, card_search, raw_source]   # live_search 为规划项
+  top_k: 8
+  include_superseded: on_history_intent
+  max_followup_rounds: 2
+
+adjudication:
+  authority_order: [A, B, C]
+  pending_as_fact: false
+  clarify_when: [no_project_and_divergent, only_pending_hit, multi_active_same_key]
+  clarify_timeout_minutes: 10
+
+guards:
+  input:  [injection]
+  output: [citation_exists, scope_allowed, status_consistent, number_grounded, structure_complete]
+  repair_attempts: 1
+
+budget: {llm_calls: 8, tool_calls: 8, evidence_cards: 8, evidence_tokens: 3000}
+session: {focus_ttl_minutes: 30}
+escalation: {confirm_sla_workdays: 2, fallback_owner: knowledge_admin}
+
+# 复核周期（天），按卡片类型
+review_cycle_days: {progress: 7, rule: 30, decision: 30, strategy: 30, case: 180, term: 180}

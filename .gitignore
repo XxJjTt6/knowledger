@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+runs/*.jsonl
+runs/*.sqlite
+eval/results/
+*.bak
