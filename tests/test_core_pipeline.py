@@ -253,3 +253,10 @@ def test_fallback_always_passes_validation(kb, index, reg, q, user, target, suff
     _, pack, d = run(kb, index, reg, q, user, target, sufficiency=suff)
     ans = fallback(pack, d)
     assert validate(ans, pack, d) == [], ans
+
+
+def test_system_ids_are_not_treated_as_business_numbers(t1):
+    pack, d, new, _ = t1
+    ans = Answer(behavior="answer", scope_statement="星闻",
+                 conclusion=f"摘要长度不超过 80 字。[{new}]", change_note="已记录于确认单 C-001，提案 PR-002。")
+    assert validate(ans, pack, d) == []

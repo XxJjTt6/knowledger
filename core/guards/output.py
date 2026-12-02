@@ -15,6 +15,8 @@ from core.runtime.policy import Behavior, Decision
 CITE = re.compile(r"\[(E\d+)\]")
 # 数字、百分比、日期中的数字片段；忽略证据编号里的数字
 NUM = re.compile(r"(?<![E\w])\d+(?:\.\d+)?%?")
+# 系统生成的编号（确认单、提案、卡片），不是业务数字，不参与数字溯源
+SYSTEM_IDS = re.compile(r"(?:\bC|\bPR|KC-[A-Z0-9]+)-\d+")
 
 # 各区块允许引用的证据状态
 ALLOWED_STATES = {
@@ -80,7 +82,7 @@ def validate(ans: Answer, pack: EvidencePack, decision: Decision) -> list[str]:
         corpus = " ".join(f"{e.card.body} {e.status_note()} {e.card.effective_from or ''} {e.card.effective_to or ''} "
                           + " ".join(f"{s.quote} {s.doc} {s.loc}" for s in e.card.sources)
                           for e in cited if e)
-        for n in NUM.findall(CITE.sub("", text)):
+        for n in NUM.findall(SYSTEM_IDS.sub("", CITE.sub("", text))):
             if n not in corpus:
                 errors.append(f"{section} 中的数字 {n} 在所引证据中找不到")
     return errors

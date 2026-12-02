@@ -4,7 +4,7 @@ harness_version: h1
 models:
   router:            {env: LLM_MODEL_LIGHT,  thinking: disabled}
   judge_sufficiency: {env: LLM_MODEL_LIGHT,  thinking: disabled}
-  answer:            {env: LLM_MODEL_ANSWER, thinking: enabled}
+  answer:            {env: LLM_MODEL_ANSWER, thinking: disabled}
   fallback:          {env: LLM_MODEL_LIGHT,  thinking: disabled}
 
 prompts:
