@@ -17,11 +17,12 @@
 | 模型调用与三个 Prompt（`core/llm.py`、`core/prompts/`、`core/skills/`） | 已实现，已用真实模型试跑 |
 | 标准卡片集 42 张（`eval/gold_cards/`，由 `eval/build_gold_cards.py` 生成） | 已起草，待本人审定 |
 | 命令行入口（`app_cli.py`，含离线模式） | 已实现 |
-| 测试 | 74 个通过 |
-| 接入流水线（抽取、比对、提案） | 未开始，需要模型密钥 |
+| 测试 | 82 个通过 |
+| 接入流水线（`ingest/`）：抽取、把关、按规则键比对、提案、审核合入、版本回退 | 已实现；已用真实模型把 P3-08 接入为 kb-v2 |
+| 闭环回归（`eval/regression.py`，报告在 `eval/reports/regression/`） | 已跑通：kb-v1 → kb-v2 应变 2/2、应不变 7/8（1 条为模型波动）；回退后 10/10 与基线一致 |
 | 飞书渠道（`adapters/feishu_cards.py`、`adapters/feishu_channel.py`、`app_feishu.py`）：回答卡、澄清卡与按钮恢复、反馈、演示身份、群绑定 | 已实现，模拟事件测试通过；**尚未在真实飞书里收发验证** |
 | 飞书连接器（知识库同步）、治理台（多维表格） | 未开始 |
-| 测试集与测评 | 未开始 |
+| 测试集、基线与评审 | 未开始 |
 
 ## 运行
 
@@ -34,6 +35,8 @@ python -m venv .venv
 .venv/Scripts/python -m pytest -q                         # 跑测试
 .venv/Scripts/python -m core.kb.lint --as-of 2026-12-02   # 知识库体检
 .venv/Scripts/python app_feishu.py                         # 飞书机器人（长连接；同一应用只开一个进程）
+.venv/Scripts/python -m ingest.cli list --diff             # 查看接入提案
+.venv/Scripts/python -m eval.regression diff kb-v1 kb-v2   # 知识更新前后的回归对比
 ```
 
 模型与飞书的密钥写在 `.env`（参照 `.env.example`），不要提交到版本库。
@@ -44,7 +47,7 @@ python -m venv .venv
 kb/           知识文件，唯一事实源
   raw/        原文层：模拟的产品文档、方案、纪要、周报、群聊摘录
   incoming/   演示时才接入的新材料
-  cards/      卡片层（由接入流水线生成、经人审核后入库）
+  cards/      卡片层（经审核入库；当前为 kb-v2，43 张）
   registry.yaml  项目、成员、负责人登记
 core/         Harness 核心，不依赖飞书
   models.py   卡片与范围快照
