@@ -71,7 +71,7 @@ def _brief(row: dict) -> str:
     return f"{p['behavior']}｜{'、'.join(p['conclusion_cards']) or '无结论卡'}<br>{text[:70]}"
 
 
-def diff(a: str, b: str) -> Path:
+def diff(a: str, b: str, all_same: bool = False) -> Path:
     A, B = (json.loads((OUT / f"{x}.json").read_text(encoding="utf-8")) for x in (a, b))
     rows_b = {r["id"]: r for r in B["rows"]}
     lines = [f"# 回归对比：{a} → {b}", "",
@@ -86,10 +86,11 @@ def diff(a: str, b: str) -> Path:
         if not rb:
             continue
         changed = _sig(ra) != _sig(rb)
-        passed = changed == (ra["expect"] == "change")
-        ok[ra["expect"]][0] += passed
-        ok[ra["expect"]][1] += 1
-        lines.append(f"| {ra['id']} | {ra['question']}（{ra['user']}） | {'应变' if ra['expect'] == 'change' else '应不变'} "
+        expect = "same" if all_same else ra["expect"]          # 回退验证：两边卡片相同，全部应不变
+        passed = changed == (expect == "change")
+        ok[expect][0] += passed
+        ok[expect][1] += 1
+        lines.append(f"| {ra['id']} | {ra['question']}（{ra['user']}） | {'应变' if expect == 'change' else '应不变'} "
                      f"| {_brief(ra)} | {_brief(rb)} | {'✅' if passed else '❌'} {'变' if changed else '不变'} |")
     lines += ["", f"**应变用例**：{ok['change'][0]}/{ok['change'][1]} 按预期变化。"
                   f"**应不变用例（更新隔离性）**：{ok['same'][0]}/{ok['same'][1]} 保持不变。"]
@@ -111,11 +112,12 @@ def main() -> int:
     d = sub.add_parser("diff")
     d.add_argument("a")
     d.add_argument("b")
+    d.add_argument("--all-same", action="store_true", help="两个版本的卡片相同（如回退验证），全部用例应不变")
     args = ap.parse_args()
     if args.cmd == "run":
         print("已保存", run(args.label, args.as_of, args.offline, set(filter(None, args.only.split(",")))))
     else:
-        out = diff(args.a, args.b)
+        out = diff(args.a, args.b, args.all_same)
         print(out.read_text(encoding="utf-8"))
     return 0
 

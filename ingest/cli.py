@@ -5,6 +5,7 @@
     python -m ingest.cli list                         # 查看提案
     python -m ingest.cli approve PR-001 --by u_lixiang --tag kb-v2    # 负责人通过 → 写入 → 提交 → 新的知识版本
     python -m ingest.cli reject PR-001 --by u_lixiang --reason "..."
+    python -m ingest.cli rollback kb-v1 --by u_linxia  # 把卡片恢复成某个知识版本（新提交，不改写历史）
 """
 from __future__ import annotations
 
@@ -124,6 +125,24 @@ def cmd_reject(args) -> int:
     return 0
 
 
+def cmd_rollback(args) -> int:
+    """把卡片目录恢复成某个知识版本的样子，作为一次新的提交（历史不改写，随时可以再恢复回来）。"""
+    import subprocess
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+    rel = str(CARDS.relative_to(ROOT)).replace("\\", "/")
+    if git("status", "--porcelain", "--", rel):
+        print("kb/cards 有未提交的改动，先处理完再回退。")
+        return 1
+    git("rm", "-r", "-q", "--", rel)                 # 先清空，再取出目标版本，这样目标版本之后新增的卡片也会消失
+    git("checkout", args.version, "--", rel)
+    if not git("status", "--porcelain", "--", rel):
+        print(f"卡片目录已经与 {args.version} 一致，无需回退。")
+        return 0
+    git("commit", "-q", "-m", f"kb: 卡片目录恢复为 {args.version}（操作人 {args.by}）")
+    print(f"已恢复为 {args.version} 的卡片。当前提交 {git('rev-parse', '--short', 'HEAD')}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -147,6 +166,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--by", required=True)
     s.add_argument("--reason", default="")
     s.set_defaults(fn=cmd_reject)
+    s = sub.add_parser("rollback")
+    s.add_argument("version", help="知识版本标签或提交号，如 kb-v1")
+    s.add_argument("--by", required=True)
+    s.set_defaults(fn=cmd_rollback)
     args = ap.parse_args(argv)
     return args.fn(args)
 
