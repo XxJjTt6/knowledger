@@ -388,7 +388,9 @@ class Engine:
                 continue
             ans = _to_answer(raw, decision.behavior.value)
             errors = validate(ans, pack, decision)
-            tr.stage("S10", {"attempt": attempt, "errors": errors})
+            # 被打回的那一版也留档（只留出问题的区块），否则事后无从判断是模型写错了还是校验规则过严
+            rejected = {k: v for k, v in ans.sections().items() if v.strip()} if errors else None
+            tr.stage("S10", {"attempt": attempt, "errors": errors, **({"rejected": rejected} if rejected else {})})
             if not errors:
                 return ans, False
         tr.stage("S10_fallback", {"last_errors": errors})

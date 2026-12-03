@@ -76,6 +76,11 @@ def test_kb_v2_expectation_only_applies_to_should_change_cases():
     assert expectation(c, "v1")["gold_facts"] == ["当前上限为 80 字", "自 2026-10-15 起生效"]
     assert expectation(c, "v2")["gold_facts"] == ["v3"] and expectation(c, "v2")["gold_sources"] == ["KC-P3-010"]
     assert expectation(case(kb_v2={"gold_facts": ["x"]}), "v2")["gold_facts"][0] == "当前上限为 80 字"
+    # 旧版本的禁止项不带到新版本：知识更新后它们可能正是正确答案
+    assert expectation(c, "v1")["forbidden_facts"] and expectation(c, "v2")["forbidden_facts"] == []
+    c3 = case(change_type="should_change", kb_v2={"gold_facts": ["v3"], "forbidden_facts": ["仍说 v2 在用"]})
+    assert expectation(c3, "v2")["forbidden_facts"] == ["仍说 v2 在用"]
+    assert expectation(case(change_type="unchanged", kb_v2=None), "v2")["forbidden_facts"]      # 不该变的题照旧
 
 
 def test_undecided_judgement_never_counts_as_pass():

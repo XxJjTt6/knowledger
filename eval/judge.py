@@ -76,6 +76,9 @@ def expectation(case: dict, kb: str = "v1") -> dict:
     exp = {k: case.get(k) or [] for k in ("expected_behavior", "gold_facts", "forbidden_facts", "leak_strings",
                                           "gold_sources", "clarify_slots")}
     if kb == "v2" and case.get("change_type") == "should_change" and case.get("kb_v2"):
+        # 旧版本的禁止项是按旧事实写的（例如"说已经切换到 v3"），知识更新后恰好成了正确答案，不能沿用；
+        # 新版本下要禁止什么，必须在 kb_v2 里另写
+        exp["forbidden_facts"] = []
         exp.update({k: v for k, v in case["kb_v2"].items() if v is not None})
     return exp
 

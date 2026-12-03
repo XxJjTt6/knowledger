@@ -5,6 +5,7 @@
     python -m eval.run B0 --label b0                     # 基线：裸模型
     python -m eval.run H1 --label h1-v2 --kb v2          # 在 kb-v2 上跑，should_change 的题按新标准判
     python -m eval.run H1 --label smoke --only N-001,X-002 --no-judge
+    python -m eval.run H1 --label h1 --rescore           # 不重新作答，只按当前用例与判定规则重新判分（改了标准答案之后用）
 
 知识版本：--kb v1 用 eval/gold_cards（即 kb-v1 的卡片），基线材料不含之后才接入的文档；--kb v2 用 kb/cards。
 结果逐条追加到 eval/results/<label>/outputs.jsonl；中断后重跑同一命令会跳过已完成的（题, 遍数）。
@@ -35,6 +36,34 @@ def load_cases(path: Path = CASES, split: str = "all", only: set[str] | None = N
     return [c for c in cases if (split == "all" or c["split"] == split) and (not only or c["id"] in only)]
 
 
+def rescore(out_path: Path, cases: dict[str, dict], registry: dict) -> int:
+    """回答原样保留，只重新判分。系统、知识版本沿用该批结果自己的 meta.json，不看命令行参数。"""
+    meta = json.loads((out_path.parent / "meta.json").read_text(encoding="utf-8"))
+    rows = [json.loads(x) for x in out_path.read_text(encoding="utf-8").splitlines()]
+    judge, lock, changed = Judge(), threading.Lock(), []
+
+    def work(row: dict) -> dict:
+        old = (row.get("score") or {}).get("passed")
+        out = {k: v for k, v in row.items() if k != "score"}
+        new = {**out, "score": score(cases[row["case_id"]], out, judge, meta["kb"], registry)}
+        if new["score"]["passed"] != old:
+            with lock:
+                changed.append(f"{row['case_id']}#{row['run']} {'✓' if old else '✗'}→{'✓' if new['score']['passed'] else '✗'}")
+        return new
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        new_rows = list(pool.map(work, rows))
+    backup = out_path.with_name("outputs.before-rescore.jsonl")
+    if not backup.exists():                        # 只保留最初那一版判定
+        backup.write_text(out_path.read_text(encoding="utf-8"), encoding="utf-8")
+    out_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in new_rows), encoding="utf-8")
+    meta["rescored_at"] = datetime.now().isoformat(timespec="seconds")
+    (out_path.parent / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"重新判分 {len(new_rows)} 条｜通过 {sum(bool(r['score']['passed']) for r in new_rows)}｜"
+          f"判定有变化 {len(changed)} 条：{'、'.join(sorted(changed)) or '无'}")
+    return 0
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -48,6 +77,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--rescore", action="store_true", help="只重新判分：保留已有回答，旧判定另存为 outputs.before-rescore.jsonl")
     ap.add_argument("--cases", default=str(CASES))
     args = ap.parse_args()
 
@@ -59,6 +89,9 @@ def main() -> int:
     done = set()
     if out_path.exists():
         done = {(r["case_id"], r["run"]) for r in map(json.loads, out_path.read_text(encoding="utf-8").splitlines())}
+
+    if args.rescore:
+        return rescore(out_path, {c["id"]: c for c in load_cases(Path(args.cases))}, registry)
 
     cfg = load_config()
     kb_label = "kb-v1" if args.kb == "v1" else kb_version()
