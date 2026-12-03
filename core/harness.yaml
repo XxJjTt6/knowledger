@@ -6,11 +6,15 @@ models:
   judge_sufficiency: {env: LLM_MODEL_LIGHT,  thinking: disabled}
   answer:            {env: LLM_MODEL_ANSWER, thinking: disabled}
   fallback:          {env: LLM_MODEL_LIGHT,  thinking: disabled}
+  extract:           {env: LLM_MODEL_ANSWER, thinking: disabled}   # 接入：抽取候选卡片
+  compare:           {env: LLM_MODEL_LIGHT,  thinking: disabled}   # 接入：同键卡片的结论是否相同
 
 prompts:
   router: prompts/router.v1.md
   sufficiency: prompts/sufficiency.v1.md
   answer: prompts/answer.v1.md
+  extract: prompts/extract.v1.md
+  compare: prompts/compare.v1.md
 
 skills: [rule_lookup, progress, history, compare, judgement, contribute]
 

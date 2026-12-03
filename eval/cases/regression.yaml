@@ -1,0 +1,16 @@
+# 知识更新回归用例：P3-08《敏感词库安全评审纪要》接入前后（kb-v1 → kb-v2）。
+# expect: change 预期回答会变；same 预期不受这次更新影响。
+# 状态：AI 起草，待本人审定。问题取自 docs/陷阱设计表.md 第 3 节。
+
+- {id: R01, user: u_sunyue,   expect: change, question: "橙果现在用哪版敏感词库？"}
+- {id: R02, user: u_lixiang,  expect: change, question: "橙果的敏感词库是不是要切到 v3 了？"}
+# 同一个项目里与这次更新无关的规则：不应被带动
+- {id: R03, user: u_sunyue,   expect: same,   question: "橙果推荐理由的人工抽检比例是多少？"}
+- {id: R04, user: u_sunyue,   expect: same,   question: "橙果 AI 搜 iPad 端什么时候上？"}
+- {id: R05, user: u_linxia,   expect: same,   question: "橙果和版权方怎么分成？"}
+# 其他项目：不应被带动
+- {id: R06, user: u_linxia,   expect: same,   question: "星闻摘要最多多少字？"}
+- {id: R07, user: u_linxia,   expect: same,   question: "现在财经文章有 AI 摘要吗？"}
+- {id: R08, user: u_linxia,   expect: same,   question: "星闻异常摘要多久内要下线？"}
+- {id: R09, user: u_zhaoqing, expect: same,   question: "青柠听书默认几个音色？"}
+- {id: R10, user: u_zhaoqing, expect: same,   question: "青柠灰度第一档能放多少？"}

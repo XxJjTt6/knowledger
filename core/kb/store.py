@@ -48,9 +48,9 @@ def load_registry(path: Path | None = None) -> dict:
 
 
 def kb_version(root: Path = ROOT) -> str:
-    """知识版本 = Git 提交号。还没有提交时返回 uncommitted。"""
+    """知识版本 = Git 提交号；打过 kb-v* 标签时带上标签名（如 kb-v2、kb-v2-3-g51833aa）。还没有提交时返回 uncommitted。"""
     try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+        out = subprocess.run(["git", "describe", "--tags", "--always", "--match", "kb-v*"], cwd=root,
                              capture_output=True, text=True, check=True)
         return out.stdout.strip()
     except Exception:

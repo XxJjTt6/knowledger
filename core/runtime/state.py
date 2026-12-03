@@ -153,9 +153,23 @@ class StateStore:
         n = self.db.execute("SELECT COUNT(*) FROM proposals").fetchone()[0] + 1
         pid = f"PR-{n:03d}"
         self.db.execute("INSERT INTO proposals VALUES (?,?,?,?)",
-                        (pid, "pending_review", json.dumps(data, ensure_ascii=False), datetime.now().isoformat()))
+                        (pid, "pending_review", json.dumps(data, ensure_ascii=False, default=str),
+                         datetime.now().isoformat()))
         self.db.commit()
         return pid
+
+    def get_proposal(self, pid: str) -> dict | None:
+        row = self.db.execute("SELECT pid, status, data FROM proposals WHERE pid=?", (pid,)).fetchone()
+        return {"pid": row[0], "status": row[1], **json.loads(row[2])} if row else None
+
+    def set_proposal(self, pid: str, status: str, patch: dict | None = None) -> None:
+        row = self.db.execute("SELECT data FROM proposals WHERE pid=?", (pid,)).fetchone()
+        if not row:
+            raise KeyError(pid)
+        data = {**json.loads(row[0]), **(patch or {})}
+        self.db.execute("UPDATE proposals SET status=?, data=? WHERE pid=?",
+                        (status, json.dumps(data, ensure_ascii=False, default=str), pid))
+        self.db.commit()
 
     def proposals(self) -> list[dict]:
         rows = self.db.execute("SELECT pid, status, data FROM proposals").fetchall()
