@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS sessions (session_key TEXT PRIMARY KEY, data TEXT, up
 CREATE TABLE IF NOT EXISTS seen (message_id TEXT PRIMARY KEY, at TEXT);
 CREATE TABLE IF NOT EXISTS confirmations (cid TEXT PRIMARY KEY, topic_key TEXT, status TEXT, data TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS proposals (pid TEXT PRIMARY KEY, status TEXT, data TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS feedback (fid TEXT PRIMARY KEY, run_id TEXT, kind TEXT, data TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
 """
 
 # 运行的五种结局 + 挂起
@@ -158,3 +160,25 @@ class StateStore:
     def proposals(self) -> list[dict]:
         rows = self.db.execute("SELECT pid, status, data FROM proposals").fetchall()
         return [{"pid": r[0], "status": r[1], **json.loads(r[2])} for r in rows]
+
+    # ---- 反馈：每条回答下的按钮。同一个人对同一次运行只保留最后一次选择 ----
+    def add_feedback(self, run_id: str, user: str, kind: str, data: dict | None = None) -> str:
+        fid = f"F-{run_id}-{user}"
+        self.db.execute("INSERT OR REPLACE INTO feedback VALUES (?,?,?,?,?)",
+                        (fid, run_id, kind, json.dumps({"user": user, **(data or {})}, ensure_ascii=False),
+                         datetime.now().isoformat()))
+        self.db.commit()
+        return fid
+
+    def feedbacks(self) -> list[dict]:
+        rows = self.db.execute("SELECT fid, run_id, kind, data, created_at FROM feedback ORDER BY created_at").fetchall()
+        return [{"fid": r[0], "run_id": r[1], "kind": r[2], "at": r[4], **json.loads(r[3])} for r in rows]
+
+    # ---- 渠道侧的小状态：身份绑定、群绑定、已发卡片的缓存 ----
+    def kv_get(self, key: str, default: Any = None) -> Any:
+        row = self.db.execute("SELECT v FROM kv WHERE k=?", (key,)).fetchone()
+        return json.loads(row[0]) if row else default
+
+    def kv_set(self, key: str, value: Any) -> None:
+        self.db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(value, ensure_ascii=False)))
+        self.db.commit()

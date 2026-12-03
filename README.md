@@ -14,12 +14,13 @@
 | 问答核心的确定性环节：检索（`core/kb/search.py`）、证据包与登记簿（`core/context/evidence.py`）、裁决与行为决策表（`core/runtime/policy.py`）、输出校验与保底模板（`core/guards/output.py`） | 已实现 |
 | 运行对象、中断与恢复、确认单与提案存储（`core/runtime/state.py`） | 已实现 |
 | 编排引擎：13 个阶段、降级、预算、运行记录（`core/runtime/engine.py`） | 已实现 |
-| 模型调用与三个 Prompt（`core/llm.py`、`core/prompts/`、`core/skills/`） | 已实现，**未用真实模型验证** |
+| 模型调用与三个 Prompt（`core/llm.py`、`core/prompts/`、`core/skills/`） | 已实现，已用真实模型试跑 |
 | 标准卡片集 42 张（`eval/gold_cards/`，由 `eval/build_gold_cards.py` 生成） | 已起草，待本人审定 |
 | 命令行入口（`app_cli.py`，含离线模式） | 已实现 |
-| 测试 | 64 个通过 |
+| 测试 | 74 个通过 |
 | 接入流水线（抽取、比对、提案） | 未开始，需要模型密钥 |
-| 飞书适配器 | 未开始，需要飞书应用 |
+| 飞书渠道（`adapters/feishu_cards.py`、`adapters/feishu_channel.py`、`app_feishu.py`）：回答卡、澄清卡与按钮恢复、反馈、演示身份、群绑定 | 已实现，模拟事件测试通过；**尚未在真实飞书里收发验证** |
+| 飞书连接器（知识库同步）、治理台（多维表格） | 未开始 |
 | 测试集与测评 | 未开始 |
 
 ## 运行
@@ -32,6 +33,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # Windows
 .venv/Scripts/python -m pytest -q                         # 跑测试
 .venv/Scripts/python -m core.kb.lint --as-of 2026-12-02   # 知识库体检
+.venv/Scripts/python app_feishu.py                         # 飞书机器人（长连接；同一应用只开一个进程）
 ```
 
 模型与飞书的密钥写在 `.env`（参照 `.env.example`），不要提交到版本库。

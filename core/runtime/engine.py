@@ -43,6 +43,7 @@ class Inbound:
     message_id: str | None = None
     chat_project: str | None = None     # 群绑定的项目（强线索）
     can_wait: bool = True               # 不能等人的入口（定时、批量回归）不允许挂起
+    restrict_to: list[str] | None = None   # 群聊：只用"群里人人都能看"的范围（通用层 + 群绑定的项目）
 
 
 @dataclass
@@ -85,7 +86,7 @@ class Engine:
         now = self.clock()
         if inb.message_id and not self.store.first_time(inb.message_id):          # S0 去重
             return Reply("duplicate", "")
-        snap = make_snapshot(inb.user, self.registry, now.date())                   # S1 身份与范围快照
+        snap = make_snapshot(inb.user, self.registry, now.date(), inb.restrict_to)  # S1 身份与范围快照
         session = self.store.load_session(inb.session_key, now, self.cfg["session"]["focus_ttl_minutes"])
 
         waiting = self.store.awaiting_run(inb.session_key, now)
@@ -122,15 +123,12 @@ class Engine:
 
     def resume(self, run_id: str, choice: str, user: str, request_id: str | None = None) -> Reply:
         """卡片按钮回调或同一话题下的回复，恢复被澄清挂起的运行。幂等：已完成的运行不会重复执行。"""
+        err = self.resume_error(run_id, user, request_id)
+        if err:
+            return Reply("error", run_id, message=err)
         run = self.store.load_run(run_id)
-        if not run or run.status != "awaiting_user":
-            return Reply("error", run_id, message="这个选择已失效。")
-        if request_id and request_id != run.request_id:
-            return Reply("error", run_id, message="这个选择已失效。")
-        if user != run.user:
-            return Reply("error", run_id, message="只有提问人可以选择。")
         now = self.clock()
-        snap = make_snapshot(run.user, self.registry, now.date())
+        snap = make_snapshot(run.user, self.registry, now.date(), run.checkpoint.get("restrict_to"))
         session = self.store.load_session(run.session_key, now, self.cfg["session"]["focus_ttl_minutes"])
         cp = run.checkpoint
         route = cp["route"]
@@ -146,6 +144,20 @@ class Engine:
             session.clarified["项目"] = choice
         reply = self._answer(run, tr, route, target, snap, session, "")
         return self._finish(run, tr, reply, session)
+
+    def resume_error(self, run_id: str, user: str, request_id: str | None = None,
+                     store: StateStore | None = None) -> str | None:
+        """恢复前的校验，不调用模型。渠道在 3 秒内回应按钮点击时先用它判断；可传入渠道自己的数据库连接。"""
+        run = (store or self.store).load_run(run_id)
+        if not run or run.status != "awaiting_user":
+            return "这个选择已失效。"
+        if request_id and request_id != run.request_id:
+            return "这个选择已失效。"
+        if run.expires_at and datetime.fromisoformat(run.expires_at) < self.clock():
+            return "这个选择已过期，请重新提问。"
+        if user != run.user:
+            return "只有提问人可以选择。"
+        return None
 
     # ================= S3 路由 =================
 
@@ -228,7 +240,8 @@ class Engine:
             return self._finish(run, tr, self._answer(run, tr, route, projects, snap, session, "未指明项目，分项目作答"), session)
         options = [{"value": p, "label": self.registry["projects"][p]["name"]} for p in projects]
         options.append({"value": "compare", "label": "都看看，帮我对比"})
-        self.store.suspend(run, "S4_CLARIFY", {"route": route, "projects": projects, "options": options},
+        self.store.suspend(run, "S4_CLARIFY", {"route": route, "projects": projects, "options": options,
+                                               "restrict_to": inb.restrict_to},
                            self.cfg["adjudication"]["clarify_timeout_minutes"], self.clock())
         tr.stage("S4_suspend", {"options": [o["value"] for o in options]})
         q = "这个问题在不同项目里的规定不一样，你问的是哪个？"
