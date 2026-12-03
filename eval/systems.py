@@ -59,14 +59,17 @@ class Harness:
     name = "H"
 
     def __init__(self, kb: KnowledgeBase, registry: dict, cfg: tuple[dict, str], as_of: date, name: str = "H1",
-                 trace_path: Path | None = None):
+                 trace_path: Path | None = None, kb_label: str | None = None):
         self.kb, self.registry, self.cfg, self.as_of, self.name, self.trace_path = kb, registry, cfg, as_of, name, trace_path
+        self.kb_label = kb_label      # 测评时卡片目录不一定是仓库当前版本，运行记录里的知识版本以这里为准
 
     def answer(self, case: dict, run: int) -> Output:
         # 每道题一套独立的引擎与内存状态：题与题之间不串会话、不串确认单，也便于并发
         llm = OpenAICompatLLM(self.cfg[0]["models"])
         eng = Engine(self.kb, self.registry, llm, StateStore(), config=self.cfg, trace_path=self.trace_path,
                      clock=lambda: datetime.combine(self.as_of, datetime.now().time()))
+        if self.kb_label:
+            eng.kb_ver = self.kb_label
         t0, reply = time.time(), None
         for turn in case["turns"]:
             reply = eng.handle(Inbound(case["user"], turn, session_key=f"eval:{case['id']}:{run}"))

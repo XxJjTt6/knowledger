@@ -61,10 +61,11 @@ def main() -> int:
         done = {(r["case_id"], r["run"]) for r in map(json.loads, out_path.read_text(encoding="utf-8").splitlines())}
 
     cfg = load_config()
+    kb_label = "kb-v1" if args.kb == "v1" else kb_version()
     if args.system.upper().startswith("H"):
         cards_dir = ROOT / "eval" / "gold_cards" if args.kb == "v1" else KB_DIR / "cards"
         system = Harness(KnowledgeBase.load(cards_dir), registry, cfg, today, name=args.system,
-                         trace_path=out_dir / "traces.jsonl")
+                         trace_path=out_dir / "traces.jsonl", kb_label=kb_label)
         desc = f"卡片 {cards_dir.relative_to(ROOT)}"
     else:
         system = Baseline(args.system.upper(), registry, today,
@@ -72,7 +73,7 @@ def main() -> int:
         desc = f"材料 {len(system.corpus)} 字"
     judge = None if args.no_judge else Judge()
     (out_dir / "meta.json").write_text(json.dumps({
-        "label": args.label, "system": args.system, "kb": args.kb, "kb_version": "kb-v1" if args.kb == "v1" else kb_version(), "as_of": args.as_of,
+        "label": args.label, "system": args.system, "kb": args.kb, "kb_version": kb_label, "as_of": args.as_of,
         "config_hash": cfg[1], "runs": args.runs, "split": args.split, "cases": len(cases),
         "answer_model": __import__("os").environ.get("LLM_MODEL_ANSWER"), "judge_model": judge.model if judge else None,
         "started_at": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1), encoding="utf-8")

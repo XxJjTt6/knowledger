@@ -17,12 +17,14 @@
 | 模型调用与三个 Prompt（`core/llm.py`、`core/prompts/`、`core/skills/`） | 已实现，已用真实模型试跑 |
 | 标准卡片集 42 张（`eval/gold_cards/`，由 `eval/build_gold_cards.py` 生成） | 已起草，待本人审定 |
 | 命令行入口（`app_cli.py`，含离线模式） | 已实现 |
-| 测试 | 82 个通过 |
+| 测试 | 90 个通过 |
 | 接入流水线（`ingest/`）：抽取、把关、按规则键比对、提案、审核合入、版本回退 | 已实现；已用真实模型把 P3-08 接入为 kb-v2 |
 | 闭环回归（`eval/regression.py`，报告在 `eval/reports/regression/`） | 已跑通：kb-v1 → kb-v2 应变 2/2、应不变 7/8（1 条为模型波动）；回退后 10/10 与基线一致 |
 | 飞书渠道（`adapters/feishu_cards.py`、`adapters/feishu_channel.py`、`app_feishu.py`）：回答卡、澄清卡与按钮恢复、反馈、演示身份、群绑定 | 已实现，模拟事件测试通过；**尚未在真实飞书里收发验证** |
 | 飞书连接器（知识库同步）、治理台（多维表格） | 未开始 |
-| 测试集、基线与评审 | 未开始 |
+| 测试集 70 题 / 10 类（`eval/cases/main.yaml`，开发集 43、留出集 27） | AI 起草，待本人审定 |
+| 测评脚手架（`eval/run.py`、`judge.py`、`report.py`、`label.py`）：两个基线、二元评审（评审模型≠答题模型）、同题 3 遍、配对表、人工标注校准 | 已实现 |
+| 第一轮测评（开发集 43 题 × 3 遍，报告 `eval/reports/第一轮_开发集.md`，失败明细 `eval/reports/第一轮_失败明细.md`） | 已跑完：整题通过 B0 6/43、B1 31/43、H1 30/43；人工标注与失败归因待本人完成；留出集未动 |
 
 ## 运行
 
