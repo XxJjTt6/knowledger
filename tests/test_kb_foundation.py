@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from core.kb.lint import lint
-from core.kb.store import KnowledgeBase, load_card, load_raw_docs, load_registry, make_snapshot
+from core.kb.store import KB_DIR, KnowledgeBase, load_card, load_raw_docs, load_registry, make_snapshot
 from core.models import Card, State
 
 D = date.fromisoformat
@@ -186,7 +186,9 @@ def test_card_markdown_file_loads():
 
 def test_raw_corpus_is_complete_and_well_formed():
     docs = load_raw_docs()
-    assert len(docs) == 32            # 另有 1 篇在 kb/incoming/，演示时才接入
+    # 首批 32 篇。kb/incoming/ 里的材料在闭环演示时才登记进原文层，登记后会多出来，不计入首批
+    incoming = {p.name for p in (KB_DIR / "incoming").glob("*.md")}
+    assert len([d for d in docs.values() if d.path.name not in incoming]) == 32
     required = {"doc_id", "title", "project", "doc_type", "date", "author", "authority", "visibility", "simulated"}
     for d in docs.values():
         assert required <= set(d.meta), f"{d.doc_id} 缺少元数据"
