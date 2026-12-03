@@ -20,7 +20,7 @@ from pathlib import Path
 import frontmatter
 
 from core.kb.lint import lint
-from core.kb.store import ROOT, KnowledgeBase, RawDoc, load_card
+from core.kb.store import ROOT, KnowledgeBase, RawDoc, kb_version, load_card
 from core.llm import LLM, LLMError
 from core.models import Card
 
@@ -286,6 +286,6 @@ def git_commit(paths: list[Path], message: str, tag: str | None = None, root: Pa
     run("commit", "-q", "-m", message)
     if tag:
         run("tag", "-f", tag)
-    return run("describe", "--tags", "--always", "--match", "kb-v*")
+    return kb_version(root)
 
 

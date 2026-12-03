@@ -48,11 +48,26 @@ def load_registry(path: Path | None = None) -> dict:
 
 
 def kb_version(root: Path = ROOT) -> str:
-    """知识版本 = Git 提交号；打过 kb-v* 标签时带上标签名（如 kb-v2、kb-v2-3-g51833aa）。还没有提交时返回 uncommitted。"""
+    """知识版本按卡片内容认定，与代码提交无关。
+
+    卡片目录的内容与某个 kb-v* 标签一致 → 返回该标签（改代码、回退再恢复都不影响）；
+    不与任何标签一致 → 返回卡片目录的内容哈希；卡片还没入库 → 返回提交号；没有提交 → uncommitted。
+    """
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+
     try:
-        out = subprocess.run(["git", "describe", "--tags", "--always", "--match", "kb-v*"], cwd=root,
-                             capture_output=True, text=True, check=True)
-        return out.stdout.strip()
+        try:
+            tree = git("rev-parse", "HEAD:kb/cards")
+        except Exception:
+            return git("rev-parse", "--short", "HEAD")
+        for tag in sorted(git("tag", "-l", "kb-v*").split(), reverse=True):
+            try:
+                if git("rev-parse", f"{tag}:kb/cards") == tree:
+                    return tag
+            except Exception:
+                continue
+        return "kb-" + tree[:7]
     except Exception:
         return "uncommitted"
 

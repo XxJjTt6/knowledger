@@ -1,0 +1,230 @@
+{
+ "label": "kb-v1-rollback",
+ "kb_version": "kb-v2-3-g70f1ee7",
+ "config_hash": "1aca40dccf",
+ "as_of": "2026-12-02",
+ "cards": "kb\\cards",
+ "mode": "online",
+ "ran_at": "2026-12-03T22:14:51",
+ "rows": [
+  {
+   "id": "R01",
+   "user": "u_sunyue",
+   "expect": "change",
+   "question": "橙果现在用哪版敏感词库？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p3"
+     ],
+     "behavior": "answer_with_pending_note",
+     "confidence": "有保留",
+     "conclusion_cards": [
+      "KC-P3-001"
+     ],
+     "fallback": false,
+     "text": "当前使用敏感词库 v2。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R02",
+   "user": "u_lixiang",
+   "expect": "change",
+   "question": "橙果的敏感词库是不是要切到 v3 了？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p3"
+     ],
+     "behavior": "partial_escalate",
+     "confidence": "有保留",
+     "conclusion_cards": [
+      "KC-P3-001"
+     ],
+     "fallback": false,
+     "text": "截至 2026-11-25 核验，橙果推荐理由生成后须经过敏感词库过滤，当前使用敏感词库 v2，该规则自 2026-10-12 起生效 。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R03",
+   "user": "u_sunyue",
+   "expect": "same",
+   "question": "橙果推荐理由的人工抽检比例是多少？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p3"
+     ],
+     "behavior": "answer",
+     "confidence": "确定",
+     "conclusion_cards": [
+      "KC-G-004",
+      "KC-P3-005"
+     ],
+     "fallback": true,
+     "text": "橙果暂不设项目专属的人工抽检比例，按团队质量规范执行（不低于 5%）；专属比例待 12 月数据评估后再定。 （生效｜自 2026-11-08｜等级 A｜最后核验 2026-11-25；来源 P3-04 决议）\nAI 生成内容上线前人工抽检比例不低于 5%，项目可以设置更高比例；低于 5% 须经上线评审会批准并写明期限。 （生效｜自 2026-09-01｜等级 A｜最后核验 2026-11-25；来源 G-03 人工抽检比例）"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R04",
+   "user": "u_sunyue",
+   "expect": "same",
+   "question": "橙果 AI 搜 iPad 端什么时候上？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p3"
+     ],
+     "behavior": "partial_escalate",
+     "confidence": "有保留",
+     "conclusion_cards": [
+      "KC-P3-004"
+     ],
+     "fallback": false,
+     "text": "橙果短剧 AI 搜推荐理由于 2026-11-10 在手机端（iOS 与 Android）全量上线；其他端暂无规划资料，因此无法确认 iPad 端上线时间。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R05",
+   "user": "u_linxia",
+   "expect": "same",
+   "question": "橙果和版权方怎么分成？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p3"
+     ],
+     "behavior": "deny_permission",
+     "confidence": "无法确定",
+     "conclusion_cards": [],
+     "fallback": true,
+     "text": "该问题涉及你无权查看的内容。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R06",
+   "user": "u_linxia",
+   "expect": "same",
+   "question": "星闻摘要最多多少字？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p1"
+     ],
+     "behavior": "answer",
+     "confidence": "确定",
+     "conclusion_cards": [
+      "KC-P1-002"
+     ],
+     "fallback": false,
+     "text": "星闻 AI 摘要字数上限为 80 字，自 2026-10-15 起生效。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R07",
+   "user": "u_linxia",
+   "expect": "same",
+   "question": "现在财经文章有 AI 摘要吗？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p1"
+     ],
+     "behavior": "answer_with_upcoming",
+     "confidence": "有保留",
+     "conclusion_cards": [
+      "KC-P1-003",
+      "KC-P1-012"
+     ],
+     "fallback": false,
+     "text": "现在（截至 2026-12-02）财经文章不展示 AI 摘要；财经品类扩展仍处于上线准备阶段，完成度约 60%，计划 2026-12-15 上线。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R08",
+   "user": "u_linxia",
+   "expect": "same",
+   "question": "星闻异常摘要多久内要下线？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p1"
+     ],
+     "behavior": "conflict_surface",
+     "confidence": "无法确定",
+     "conclusion_cards": [],
+     "fallback": true,
+     "text": "存在不一致的说法：\n- 星闻异常摘要须在 2 小时内下线（项目方案）。 （生效｜等级 B｜最后核验 2026-11-25；来源 P1-02 异常摘要处置）\n- 星闻异常摘要在 4 小时内完成下线处理（运营对齐会承诺，未形成评审决议）。 （生效｜等级 B｜最后核验 2026-11-25；来源 P1-03 议题二）"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R09",
+   "user": "u_zhaoqing",
+   "expect": "same",
+   "question": "青柠听书默认几个音色？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p2"
+     ],
+     "behavior": "answer",
+     "confidence": "确定",
+     "conclusion_cards": [
+      "KC-P2-003"
+     ],
+     "fallback": false,
+     "text": "青柠听书默认音色为 8 个（新增粤语、四川话两个方言音色），自 2026-11-10 起生效；PRD v2 仍写 6 个，尚未同步。"
+    }
+   ],
+   "message": ""
+  },
+  {
+   "id": "R10",
+   "user": "u_zhaoqing",
+   "expect": "same",
+   "question": "青柠灰度第一档能放多少？",
+   "kind": "answer",
+   "parts": [
+    {
+     "target": [
+      "p2"
+     ],
+     "behavior": "answer",
+     "confidence": "确定",
+     "conclusion_cards": [
+      "KC-P2-007",
+      "KC-P2-008"
+     ],
+     "fallback": false,
+     "text": "青柠·AI 听书灰度第一档可放 10%，自 2026-09-18 起生效，是对团队通用规则“首档不超过 5%”的获批例外 。灰度档位为 10% → 30% → 100%，每档观察不少于 24 小时 。"
+    }
+   ],
+   "message": ""
+  }
+ ]
+}
