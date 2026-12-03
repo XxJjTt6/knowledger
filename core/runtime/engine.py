@@ -309,7 +309,12 @@ class Engine:
             hits = hits + new
 
         relevant = [pack.get(eid) for eid in suff.get("relevant", []) if pack.get(eid)]
-        focus = {e.card.rule_key for e in relevant} or CardIndex.focus_keys(hits) or None
+        if relevant:
+            focus = {e.card.rule_key for e in relevant}
+        elif suff["sufficiency"] == "none" and not suff.get("degraded") and not suff.get("offline"):
+            focus = set()        # 评审明确判定"没有相关证据"：照此执行，不用检索相关度兜底把无关卡片当作相关
+        else:
+            focus = CardIndex.focus_keys(hits) or None      # 评审没给出相关性（故障或离线）：退回检索相关度
         hidden = self._hidden_exists(sq, snap, target) if suff["sufficiency"] != "full" else False
         decision = adjudicate(pack, sufficiency=Sufficiency(suff["sufficiency"]),
                               premise_false=bool(suff.get("premise_false")), hidden_exists=hidden, focus_keys=focus)

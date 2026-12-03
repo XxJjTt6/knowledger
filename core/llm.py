@@ -131,6 +131,6 @@ class OfflineLLM:
         self.calls.append(CallRecord(role, "offline", 0, ok=False))
         if role == "judge_sufficiency":
             live = "当前生效\">" in system
-            return {"relevant": [], "sufficiency": "full" if live else "none", "missing": [],
+            return {"relevant": [], "sufficiency": "full" if live else "none", "offline": True, "missing": [],
                     "premise_false": False, "followup_queries": []}
         raise LLMError("离线模式不调用模型")
