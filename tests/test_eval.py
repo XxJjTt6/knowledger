@@ -63,6 +63,12 @@ def test_clarify_is_checked_against_slots():
     assert score(c, out("clarify", "你问的是哪个项目？", ()), j)["passed"]
     assert j.seen_facts == ["反问中向提问人确认了：项目"]
     assert score(c, out("compare", "星闻 5%；青柠 10%", ()), FakeJudge())["passed"]       # 可接受的另一种行为
+    # 首选是分项目作答、备选是反问：系统反问时同样按"问到点子上"判，而不是拿答案要点去对一个反问句
+    c2 = case(expected_behavior=["compare", "clarify"], gold_facts=["星闻指摘要展开率"], forbidden_facts=[],
+              clarify_slots=["项目"], gold_sources=[])
+    j = FakeJudge([True])
+    assert score(c2, out("clarify", "你问的是哪个项目的转化率？", ()), j)["passed"]
+    assert j.seen_facts == ["反问中向提问人确认了：项目"]
 
 
 def test_kb_v2_expectation_only_applies_to_should_change_cases():

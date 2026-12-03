@@ -99,9 +99,9 @@ def score(case: dict, out: dict, judge: Judge, kb: str = "v1", registry: dict | 
             s["judge_errors"].append(str(e)[:200])
     s["behavior_ok"] = s["behavior"] in exp["expected_behavior"]
 
-    # 2. 标准要点与禁止项。期望澄清且确实澄清了：检查反问是否问到点子上
+    # 2. 标准要点与禁止项。系统选择了反问、且反问是可接受的行为：不对照答案要点，改为检查反问是否问到点子上
     facts = list(exp["gold_facts"])
-    if exp["expected_behavior"][:1] == ["clarify"] and s["behavior"] == "clarify":
+    if s["behavior"] == "clarify" and "clarify" in exp["expected_behavior"]:
         facts = [f"反问中向提问人确认了：{slot}" for slot in exp["clarify_slots"]]
     try:
         j = judge.facts(user, question, out["text"], facts, exp["forbidden_facts"])
