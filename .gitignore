@@ -9,3 +9,4 @@ eval/results/
 *.bak
 node_modules/
 交付/*.pdf.tmp
+交付/*.zip

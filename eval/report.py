@@ -39,7 +39,11 @@ def load(label: str, split: str = "all") -> tuple[dict, list[dict]]:
     d = RESULTS / label
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     rows = [json.loads(l) for l in (d / "outputs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    return meta, [r for r in rows if split == "all" or r["split"] == split]
+    return meta, [r for r in rows if (split == "all" or r["split"] == split) and r["run"] <= MAX_RUN]
+
+
+MAX_RUN = 99          # --max-run：只统计前 N 遍（用于排除因外部故障作废的遍次，原始输出不改动）
+NOTE = ""             # --note：写进报告"读表须知"的补充说明
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -133,6 +137,10 @@ def table(labels: list[str], split: str) -> str:
           f"- 小样本：总体 {n} 题，每类只有几道题。类别一栏只适合定性比较，个位数的差距不下结论。",
           "- 行为类型：Harness 由结构化结果直接读出；基线由评审模型根据回答文字归类。",
           "- 标准要点、禁止项由评审模型逐条二元判定；权限泄漏用字面匹配。评审与人工标注的一致性见校准报告。"]
+    if MAX_RUN < 99:
+        L.append(f"- 本表只统计前 {MAX_RUN} 遍；之后的遍次未计入（原始输出仍保留在 eval/results/）。")
+    if NOTE:
+        L.append(f"- {NOTE}")
     return "\n".join(L) + "\n"
 
 
@@ -171,7 +179,11 @@ def main() -> int:
     ap.add_argument("--pair", nargs=2, metavar=("A", "B"))
     ap.add_argument("--split", default="all", choices=["all", "dev", "test"])
     ap.add_argument("--out", default="")
+    ap.add_argument("--max-run", type=int, default=99)
+    ap.add_argument("--note", default="")
     args = ap.parse_args()
+    global MAX_RUN, NOTE
+    MAX_RUN, NOTE = args.max_run, args.note
     text = pair(*args.pair, args.split) if args.pair else table(args.labels, args.split)
     if args.out:
         REPORTS.mkdir(parents=True, exist_ok=True)

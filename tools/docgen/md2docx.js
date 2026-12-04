@@ -67,7 +67,7 @@ function table(rows) {
   const n = header.length;
   // 列宽按各列最长文字估算，中文按 2 个单位
   const len = (s) => [...s.replace(/\*\*|`/g, "")].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 2 : 1), 0);
-  const weights = header.map((_, j) => Math.min(60, Math.max(6, ...[header, ...body].map((r) => len(r[j] || "")))));
+  const weights = header.map((_, j) => Math.min(60, Math.max(9, ...[header, ...body].map((r) => len(r[j] || "")))));
   const total = weights.reduce((a, b) => a + b, 0);
   const widths = weights.map((w) => Math.floor((w / total) * CONTENT_W));
   widths[n - 1] += CONTENT_W - widths.reduce((a, b) => a + b, 0);
