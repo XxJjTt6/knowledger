@@ -212,7 +212,13 @@ class FeishuChannel:
         run_id, req, choice = v.get("run", ""), v.get("req", ""), v.get("c", "")
         err = self.engine.resume_error(run_id, uid, req, store=self.fast)
         if err:
-            return _toast("warning", err)
+            # 只有"过期"才改卡：别人点的不能改掉提问人的卡；"已失效"多半是已答完，卡上已经是回答，不能被覆盖
+            if not err.startswith("这个选择已过期"):
+                return _toast("warning", err)
+            # 过期：把按钮换成一句说明，免得卡片看起来还能点（真机上就有人隔久了再点）
+            run = self.fast.load_run(run_id)
+            text = err + (f"\n\n原问题：{run.question}" if run else "")
+            return _toast("warning", err, cards.notice_card("需要确认一下", text))
         with self._lock:
             if run_id in self._resuming:
                 return _toast("info", "已经在处理了，请稍等。")

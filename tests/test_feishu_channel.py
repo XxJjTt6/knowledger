@@ -192,8 +192,22 @@ def test_clarify_buttons_resume_only_for_asker_and_only_once(kb, tmp_path):
     assert answer[2]["header"]["title"]["content"].startswith("青柠·AI 听书")
     # 重复点击：不再执行
     n = len(rig.api.calls)
-    assert rig.click(pick)["toast"]["content"] == "这个选择已失效。"
+    r = rig.click(pick)
+    assert r["toast"]["content"] == "这个选择已失效。" and "card" not in r      # 卡上已是回答，不能被覆盖
     assert len(rig.api.calls) == n
+
+
+def test_expired_clarify_card_loses_its_buttons(kb, tmp_path):
+    rig = Rig(kb, {"router": route([], q="抽检比例是多少", conf="low"), "judge_sufficiency": suff_all}, tmp_path)
+    rig.bind(ASKER, "u_zhoulan")
+    rig.say("抽检比例是多少？")
+    pick = buttons(rig.api.last("patch_card")[2])[0]["behaviors"][0]["value"]
+    run = rig.store.load_run(pick["run"])
+    run.expires_at = "2000-01-01T00:00:00"
+    rig.store.save_run(run)
+    r = rig.click(pick)
+    assert r["toast"]["content"] == "这个选择已过期，请重新提问。"
+    assert not buttons(r["card"]["data"]) and "原问题：抽检比例是多少？" in flat(r["card"]["data"])
 
 
 def test_feedback_is_recorded_and_card_updated(kb, tmp_path):
