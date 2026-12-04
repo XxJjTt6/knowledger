@@ -46,6 +46,15 @@ def main() -> int:
             if (ROOT / f).exists():
                 z.write(ROOT / f, f"knowledger/{f}")
     print(f"已打包 {len(files)} 个文件 → {OUT}（{os.path.getsize(OUT) / 1024 / 1024:.1f} MB），密钥扫描 {len(secrets)} 项未命中")
+    # 合并提交包：提交页只能传一个附件时用它（参赛文档 PDF / Word + 代码包）
+    bundle = OUT.parent / "知识账本_赛题05_提交包.zip"
+    parts = [OUT.parent / n for n in ("知识账本_参赛文档.pdf", "知识账本_参赛文档.docx")] + [OUT]
+    with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in parts:
+            if p.exists():
+                z.write(p, p.name)
+    mb = os.path.getsize(bundle) / 1024 / 1024
+    print(f"合并提交包 → {bundle}（{mb:.1f} MB，{'未超过' if mb <= 50 else '超过'} 50 MB 上限）")
     return 0
 
 

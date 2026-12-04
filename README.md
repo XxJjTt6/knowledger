@@ -52,7 +52,13 @@ python -m venv .venv
 
 ## 知识更新闭环
 
-下面的命令会修改 `kb/cards/` 并做 Git 提交，请在副本上尝试。
+一键跑通"接入—问答—反馈—更新—回归"（需要模型密钥；在临时副本中运行，不改动本仓库；约 6 分钟）：
+
+```powershell
+.venv\Scripts\python tools/loop_demo.py      # 记录写到 docs/证据/闭环演示/
+```
+
+也可以手动逐步操作。下面的命令会修改 `kb/cards/` 并做 Git 提交，请在副本上尝试。
 
 ```powershell
 .venv\Scripts\python -m ingest.cli sync <新文档路径>                    # 抽取 → 把关 → 比对 → 生成提案
@@ -89,6 +95,7 @@ eval/
 docs/
   陷阱设计表.md        18 个陷阱与 33 篇语料的设计
   证据/飞书/           飞书真机截图、后台日志、运行记录
+  证据/闭环演示/       一次连续跑通的闭环记录（tools/loop_demo.py 生成）
   贡献日志.md          逐日记录的 AI 辅助与本人贡献
 tests/                自动化测试
 tools/                出图与文档生成脚本
