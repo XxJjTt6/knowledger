@@ -266,7 +266,8 @@ class FeishuChannel:
         elif cmd in ("/新话题", "/reset"):
             now = self.engine.clock()
             s = self.store.load_session(self._session_key(msg, False), now, 0)
-            s.focus_project, s.focus_set_by, s.clarified = None, None, {}
+            # 最近几轮问题也要清掉：路由会读它们推断指代，只清焦点的话，模型照样会从上一问里把项目找回来
+            s.focus_project, s.focus_set_by, s.clarified, s.history = None, None, {}, []
             self.store.save_session(s, now)
             self._send_notice(msg, "已开始新话题", "项目焦点已清除。下一个问题会重新判断你问的是哪个项目。", uid, "green")
         elif cmd == "/绑定":

@@ -293,7 +293,8 @@ def test_compare_card_keeps_projects_apart(kb, tmp_path):
 
 
 def test_new_topic_clears_project_focus(kb, tmp_path):
-    script = {"router": lambda s, u: route(["p2"] if "青柠" in u else [], q=u, conf="low"),
+    prompts: list[str] = []
+    script = {"router": lambda s, u: prompts.append(s) or route(["p2"] if "青柠" in u else [], q=u, conf="low"),
               "judge_sufficiency": suff_all, "answer": [LLMError("x")] * 8}
     rig = Rig(kb, script, tmp_path)
     rig.bind(ASKER, "u_zhoulan")
@@ -303,3 +304,5 @@ def test_new_topic_clears_project_focus(kb, tmp_path):
     rig.say("/新话题")
     rig.say("抽检比例是多少？")                                             # 焦点清掉后：两个项目规定不同 → 澄清
     assert rig.api.last("patch_card")[2]["header"]["title"]["content"] == "需要确认一下"
+    # 真机发现：只清焦点不够，路由仍从"最近的问题"里读到青柠。新话题后路由不应再看到上一话题的提问
+    assert "青柠的抽检比例" in prompts[1] and "青柠的抽检比例" not in prompts[-1]
