@@ -7,3 +7,5 @@ runs/*.jsonl
 runs/*.sqlite
 eval/results/
 *.bak
+node_modules/
+交付/*.pdf.tmp

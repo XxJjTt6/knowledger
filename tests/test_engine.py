@@ -186,3 +186,28 @@ def test_judge_says_nothing_relevant_and_hidden_exists_means_deny(kb, tmp_path):
     p = eng.handle(Inbound("u_linxia", "橙果和版权方怎么分成？", "s11")).parts[0]
     assert p.decision.behavior.value == "deny_permission"
     assert not store.confirmations("open")                  # 不为"其实存在、只是无权看"的知识去打扰负责人
+
+
+def test_h2_scope_probe_counts_general_layer_and_best_attribute():
+    """h2 的唯一改动：先探后问时只看最贴近问题的属性，并把团队通用层与获批例外算进来。"""
+    from datetime import date
+    from pathlib import Path as _P
+    from core.kb.search import CardIndex
+    from core.kb.store import KnowledgeBase, load_registry, make_snapshot
+    from core.models import GENERAL
+    from core.runtime.engine import LIVE, Engine
+    reg, idx = load_registry(), CardIndex(KnowledgeBase.load(_P(__file__).resolve().parents[1] / "eval" / "gold_cards"))
+
+    def decide(q, user):
+        snap = make_snapshot(user, reg, date(2026, 12, 2))
+        general = [h for h in idx.search(q, snap, projects=[GENERAL], states=LIVE, top_k=3) if GENERAL in h.card.scope]
+        return Engine._divergent(idx.probe(q, snap), general, [p for p in snap.projects if p != GENERAL])
+
+    attr, div, _ = decide("灰度第一档能放多少？", "u_zhoulan")             # 青柠有获批例外，其他项目沿用通用 → 答案不同
+    assert attr == "首档比例" and div == ["p1", "p2", "p3"]
+    attr, div, owners = decide("咱们跟版权方的分成比例是多少？", "u_sunyue")  # 只有橙果有分成规定 → 不反问
+    assert attr == "版权方分成比例" and div == [] and owners == ["p3"]
+    attr, div, owners = decide("团队对 AI 生成内容打标识有什么统一要求？", "u_zhengyan")  # 只有通用规范 → 按通用答
+    assert div == [] and owners == []
+    _, div, _ = decide("AI 内容上线前人工抽检要抽多少？", "u_zhoulan")      # 各项目各有规定 → 仍然反问
+    assert len(div) >= 2

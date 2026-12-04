@@ -1,5 +1,5 @@
 # Harness 配置：一份文件声明全部行为。改任何一项都会改变配置哈希，运行记录里会记下来。
-harness_version: h1
+harness_version: h2
 
 models:
   router:            {env: LLM_MODEL_LIGHT,  thinking: disabled}

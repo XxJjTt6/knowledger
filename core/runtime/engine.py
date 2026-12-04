@@ -210,27 +210,50 @@ class Engine:
         if inb.chat_project:
             tr.stage("S4", {"target": [inb.chat_project], "by": "chat_binding"})
             return [inb.chat_project], ""
+        if GENERAL in route.get("term_hits", {}):            # 问题里点名了"团队通用 / 全组"：问的就是通用层，不反问
+            tr.stage("S4", {"target": [], "by": "general_named"})
+            return [], ""
         probed = self.index.probe(route["rewritten_query"], snap)
-        divergent = self._divergent(probed)
-        tr.stage("S4", {"probe": {p: [h.card.id for h in hs] for p, hs in probed.items()}, "divergent": divergent})
+        general = [h for h in self.index.search(route["rewritten_query"], snap, projects=[GENERAL], states=LIVE, top_k=3)
+                   if GENERAL in h.card.scope]
+        projects = [p for p in snap.projects if p != GENERAL]
+        attr, divergent, owners = self._divergent(probed, general, projects)
+        tr.stage("S4", {"probe": {p: [h.card.id for h in hs] for p, hs in probed.items()},
+                        "general": [h.card.id for h in general], "attr": attr, "owners": owners, "divergent": divergent})
         if divergent:
             route["_probe_projects"] = divergent
             return None, ""
-        if not probed:
-            return [], ""                                    # 各项目都没有：在全部范围内找，可能只有通用层
-        best = max(probed, key=lambda p: probed[p][0].score)
+        if not owners:
+            return [], ""                                    # 没有项目自己规定这件事：在全部范围内找，以通用层为准
+        best = owners[0]
         return [best], f"按{self.registry['projects'][best]['name']}项目理解"
 
     @staticmethod
-    def _divergent(probed: dict[str, list[Hit]]) -> list[str]:
-        """同一个属性（规则键的最后一段）在多个项目里各有规定 → 澄清会改变答案。"""
-        by_attr: dict[str, set[str]] = {}
-        for p, hs in probed.items():
-            for h in hs[:2]:
-                if p in h.card.scope:
-                    by_attr.setdefault(h.card.rule_key.split("/")[-1], set()).add(p)
-        hit = [ps for ps in by_attr.values() if len(ps) >= 2]
-        return sorted(set().union(*hit)) if hit else []
+    def _divergent(probed: dict[str, list[Hit]], general: list[Hit], projects: list[str]) -> tuple[str, list[str], list[str]]:
+        """判断"问哪个项目"会不会改变答案。h2 改动：只看问题最贴近的那个属性，并把团队通用层算进来。
+
+        h1 的做法是只比较各项目自己的卡片，且各项目前两条命中里任意一个属性重合就算分歧。实测两类错误：
+        - 该答的反问了：命中里混进了字面相近但无关的属性（"分成比例"带出"抽检比例"），或问的本来就是通用规范；
+        - 该反问的没反问：只有一个项目有获批例外时，其他项目沿用通用规则，答案其实不同，却按那个项目直接答了。
+        现在：取全局最贴近问题的属性；
+        - 有项目自己规定、又有通用规则 → 自己规定的项目与沿用通用的项目答案不同 → 澄清；
+        - 两个以上项目各自规定 → 澄清；
+        - 只有一个项目规定、没有通用规则 → 按该项目答；
+        - 只有通用规则 → 不限定项目，按通用答。
+        返回（属性，需要澄清的项目，自己规定了该属性的项目）。
+        """
+        last = lambda h: h.card.rule_key.split("/")[-1]
+        pool = [h for hs in probed.values() for h in hs] + general
+        if not pool:
+            return "", [], []
+        attr = last(max(pool, key=lambda h: h.score))
+        owners = sorted((p for p, hs in probed.items() if any(last(h) == attr for h in hs)),
+                        key=lambda p: -max(h.score for h in probed[p] if last(h) == attr))
+        has_general = any(last(h) == attr for h in general)
+        inheritors = [p for p in projects if p not in owners]
+        if len(owners) >= 2 or (has_general and owners and inheritors):
+            return attr, sorted(set(owners) | (set(inheritors) if has_general else set())), owners
+        return attr, [], owners
 
     def _clarify(self, run, tr, inb, route, snap, session) -> Reply:
         projects = route.pop("_probe_projects")
