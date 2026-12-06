@@ -3,8 +3,7 @@ __pycache__/
 *.pyc
 .env
 .pytest_cache/
-runs/*.jsonl
-runs/*.sqlite
+runs/
 eval/results/
 *.bak
 node_modules/
