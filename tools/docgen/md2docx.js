@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType,
-  AlignmentType, ImageRun, PageBreak, LevelFormat, BorderStyle, TableOfContents, Footer, PageNumber, TabStopType,
+  AlignmentType, ImageRun, PageBreak, ExternalHyperlink, LevelFormat, BorderStyle, TableOfContents, Footer, PageNumber, TabStopType,
 } = require("docx");
 
 const [, , input, output] = process.argv;
@@ -19,14 +19,15 @@ const CONTENT_W = PAGE_W - 2 * MARGIN;
 const INK = "1F2328", MUTED = "6B7280", ACCENT = "2F5FA7", HEAD_FILL = "EEF2F7", BORDER = "C9D1DB";
 
 function runs(text, opts = {}) {
-  // **粗体** 与 `代码`
+  // **粗体**、`代码` 与 https:// 链接（可点击）
   const out = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const re = /(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[A-Za-z0-9._\/\-]+)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), font: FONT, ...opts }));
     const t = m[0];
-    if (t.startsWith("**")) out.push(new TextRun({ text: t.slice(2, -2), bold: true, font: FONT, ...opts }));
+    if (t.startsWith("http")) out.push(new ExternalHyperlink({ link: t, children: [new TextRun({ text: t, font: FONT, ...opts, color: "1F5FBF", underline: {} })] }));
+    else if (t.startsWith("**")) out.push(new TextRun({ text: t.slice(2, -2), bold: true, font: FONT, ...opts }));
     else out.push(new TextRun({ text: t.slice(1, -1), font: MONO, size: (opts.size || 21) - 2, color: "8A3B12", ...opts, bold: false }));
     last = m.index + t.length;
   }

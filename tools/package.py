@@ -55,7 +55,8 @@ def main() -> int:
     readme = "\n".join(["提交内容",
                         "01_说明文档：知识账本_参赛文档.pdf（Word 版同名 .docx）",
                         "02_demo：knowledger/ 完整可运行代码，运行方式见 knowledger/README.md",
-                        "03_演示视频：知识账本_演示视频.mp4", ""])
+                        "03_演示视频：知识账本_演示视频.mp4",
+                        "代码仓库：https://github.com/XxJjTt6/knowledger", ""])
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("00_提交说明.txt", readme)
         for n in ("知识账本_参赛文档.pdf", "知识账本_参赛文档.docx"):
