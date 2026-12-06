@@ -98,8 +98,8 @@ docs/
   证据/闭环演示/       一次连续跑通的闭环记录（tools/loop_demo.py 生成）
   贡献日志.md          逐日记录的 AI 辅助与本人贡献
 tests/                自动化测试
-tools/                出图与文档生成脚本
-交付/                 参赛文档（Word / PDF / Markdown）、图、演示视频脚本
+tools/                出图、文档、演示视频生成与打包脚本
+交付/                 参赛文档（Word / PDF / Markdown）、图、演示视频与脚本
 ```
 
 ## 版本标记

@@ -42,7 +42,7 @@ def load(label: str, split: str = "all") -> tuple[dict, list[dict]]:
     return meta, [r for r in rows if (split == "all" or r["split"] == split) and r["run"] <= MAX_RUN]
 
 
-MAX_RUN = 99          # --max-run：只统计前 N 遍（用于排除因外部故障作废的遍次，原始输出不改动）
+MAX_RUN = 99          # --max-run：只统计前 N 遍（用于按遍次统计，原始输出不改动）
 NOTE = ""             # --note：写进报告"读表须知"的补充说明
 
 
