@@ -256,7 +256,7 @@ class FeishuChannel:
         cmd, _, arg = msg.text.partition(" ")
         arg = arg.strip()
         if cmd in ("/帮助", "/help"):
-            self._send_notice(msg, "知识账本 · 使用说明", HELP, uid, "blue")
+            self._send_notice(msg, "驭知 · 使用说明", HELP, uid, "blue")
         elif cmd in ("/身份", "/whoami") and not arg:
             self._send_notice(msg, "当前身份", self._identity_text(uid), uid, "blue")
         elif cmd in ("/我是", "/身份"):

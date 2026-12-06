@@ -9,3 +9,5 @@ eval/results/
 node_modules/
 交付/*.pdf.tmp
 交付/*.zip
+~$*
+交付/知识账本_参赛文档.*

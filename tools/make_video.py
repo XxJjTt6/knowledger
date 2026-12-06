@@ -1,9 +1,9 @@
 """生成演示视频：飞书真机截图 + 闭环演示的真实运行输出 + 中文语音解说。
 
-    python tools/make_video.py           # 输出 交付/知识账本_演示视频.mp4
+    python tools/make_video.py           # 输出 交付/驭知_演示视频.mp4
 
 画面中的终端内容逐字取自 docs/证据/闭环演示/闭环演示记录.md（tools/loop_demo.py 的原样输出），
-飞书画面取自 交付/图/ 下的真机截图；解说由 Windows 自带的中文语音合成（Microsoft Huihui）。
+飞书画面取自 交付/图/ 下的真机截图；解说由微软神经网络语音合成（edge-tts，新闻主播音色 zh-CN-YunyangNeural）。
 """
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "交付" / "图"
 LOOP = ROOT / "docs" / "证据" / "闭环演示"
-OUT = ROOT / "交付" / "知识账本_演示视频.mp4"
+OUT = ROOT / "交付" / "驭知_演示视频.mp4"
+VOICE = "zh-CN-YunyangNeural"
 W, H = 1920, 1080
 FONT = "C:/Windows/Fonts/msyh.ttc"
 FONT_B = "C:/Windows/Fonts/msyhbd.ttc"
@@ -53,7 +54,7 @@ def frame(title: str, step: str = "") -> tuple[Image.Image, ImageDraw.ImageDraw]
     d.text((80, 30), title, font=font(48, True), fill=INK)
     if step:
         d.text((W - 80 - d.textlength(step, font=font(30)), 44), step, font=font(30), fill=MUTED)
-    d.text((80, H - 56), "知识账本 · 为多项目并行团队构建的知识问答 Agent Harness", font=font(24), fill=MUTED)
+    d.text((80, H - 56), "驭知 Rein · 给大模型套上缰绳的团队知识问答 Agent Harness", font=font(24), fill=MUTED)
     return im, d
 
 
@@ -61,8 +62,8 @@ def slide_title() -> Image.Image:
     im = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 24, H], fill=ACCENT)
-    d.text((160, 330), "知识账本", font=font(120, True), fill=INK)
-    d.text((160, 500), "为多项目并行团队构建的知识问答 Agent Harness", font=font(56), fill=INK)
+    d.text((160, 330), "驭知 Rein", font=font(120, True), fill=INK)
+    d.text((160, 500), "给大模型套上缰绳的团队知识问答 Agent Harness", font=font(56), fill=INK)
     d.text((160, 610), "先裁决，后回答 · 长在飞书里 · 闭环可回归", font=font(40), fill=ACCENT)
     d.text((160, 900), "演示内容：飞书真机截图与真实运行记录", font=font(30), fill=MUTED)
     return im
@@ -152,9 +153,9 @@ def loop_material() -> dict:
 
 
 SCENES_TEXT = {
-    "title": "大家好，这是赛题五的参赛作品：知识账本，一个为多项目并行团队构建的知识问答 Agent Harness。接下来几分钟，展示它如何在飞书里先裁决、后回答，并完成知识更新的完整闭环。",
+    "title": "大家好，这是赛题五的参赛作品：驭知 Rein，一个给大模型套上缰绳的团队知识问答 Agent Harness。接下来几分钟，展示它如何在飞书里先裁决、后回答，并完成知识更新的完整闭环。",
     "problem": "在多项目并行的团队里，问答最常见的错误不是找不到资料，而是四类判断错误：把别的项目的规定当成本项目的，用已经被取代的旧规则，把群聊里的提议当成决议，以及证据不够时自己编一个答案。",
-    "arch": "知识账本的核心主张是先裁决，后回答。每张知识卡片带四个坐标：适用范围、生效状态、生效时间和证据等级。一次提问经过十三个阶段，其中只有四处调用模型；范围判断、证据裁决和输出校验都由确定性代码完成，七种回答行为由决策表决定。",
+    "arch": "驭知的核心主张是先裁决，后回答。每张知识卡片带四个坐标：适用范围、生效状态、生效时间和证据等级。一次提问经过十三个阶段，其中只有四处调用模型；范围判断、证据裁决和输出校验都由确定性代码完成，七种回答行为由决策表决定。",
     "answer": "这是飞书真机上的回答卡。青柠运营询问人工抽检比例，系统给出当前生效的百分之十和生效日期，说明试运行期的旧规则已经结束，并把群里提议的百分之十五单独标为待确认。每条结论都附有出处、状态和证据等级，底部五个按钮收集反馈。",
     "clarify": "当问题没有指明项目、而且各项目规定不同时，系统先探测再反问，给出项目按钮和一键对比；如果只有一个项目有相关规定，系统直接回答，不打扰用户。",
     "loop1": "下面是一次连续跑通的闭环，全部使用真实模型。知识库处于更新之前的版本，橙果运营询问敏感词库版本，系统回答当前使用 v2，并提示切换到 v3 仍待确认。",
@@ -162,37 +163,30 @@ SCENES_TEXT = {
     "loop3": "同一个人再次提问，答案精准切换为自十一月三十日起使用 v3，并列出被取代的旧规则。十道回归题中，该变化的两题全部切换，其余规则保持稳定。",
     "eval": "测评包含七十道题、十个类别，对比裸模型和把全部材料塞进上下文的强基线，每题运行三遍，开发集与留出集分离。开发集上，优化后的 Harness 以三十三题达到最高通过率。",
     "highlight": "在最考验判断力的场景中，Harness 优势明显：规则冲突通过十五题，强基线八题；证据不全二十一题，强基线十八题；对抗与注入九题全部通过。二百一十次回答零权限泄漏，tokens 比强基线少百分之二十二到三十五。",
-    "end": "面向团队级使用，知识账本提供三阶段演进路线、清晰的维护分工、版本回退与自动回归，并以固定的证据预算在规模扩张时保障质量和成本。感谢观看。",
+    "end": "面向团队级使用，驭知提供三阶段演进路线、清晰的维护分工、版本回退与自动回归，并以固定的证据预算在规模扩张时保障质量和成本。感谢观看。",
 }
 
 
 def tts(texts: dict[str, str], out_dir: Path) -> dict[str, float]:
-    jobs = []
-    for k, t in texts.items():
-        (out_dir / f"{k}.txt").write_text(t, encoding="utf-8")
-        jobs.append(k)
-    ps = out_dir / "tts.ps1"
-    ps.write_text("""
-param([string]$dir, [string]$names)
-Add-Type -AssemblyName System.Speech
-$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$s.SelectVoice('Microsoft Huihui Desktop')
-$s.Rate = 1
-foreach ($n in $names.Split(',')) {
-  $t = [System.IO.File]::ReadAllText((Join-Path $dir "$n.txt"), [System.Text.Encoding]::UTF8)
-  $p = New-Object System.Speech.Synthesis.PromptBuilder
-  $p.AppendBreak([TimeSpan]::FromMilliseconds(400))
-  $p.AppendText($t)
-  $p.AppendBreak([TimeSpan]::FromMilliseconds(900))
-  $s.SetOutputToWaveFile((Join-Path $dir "$n.wav"))
-  $s.Speak($p)
-}
-$s.SetOutputToNull()
-""", encoding="utf-8-sig")
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps),
-                    "-dir", str(out_dir), "-names", ",".join(jobs)], check=True)
+    """逐段合成解说：edge-tts 生成 mp3，再转成 24 kHz 单声道 wav，段首留 0.4 秒、段尾留 0.9 秒停顿。"""
+    import asyncio
+    import edge_tts
+    import imageio_ffmpeg
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+
+    async def one(k: str, t: str) -> None:
+        await edge_tts.Communicate(t, VOICE, rate="+4%").save(str(out_dir / f"{k}.mp3"))
+
+    async def run_all() -> None:
+        for k, t in texts.items():
+            await one(k, t)
+
+    asyncio.run(run_all())
     dur = {}
-    for k in jobs:
+    for k in texts:
+        subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(out_dir / f"{k}.mp3"),
+                        "-af", "adelay=400:all=1,apad=pad_dur=0.9", "-ar", "24000", "-ac", "1",
+                        str(out_dir / f"{k}.wav")], check=True)
         with wave.open(str(out_dir / f"{k}.wav")) as w:
             dur[k] = w.getnframes() / w.getframerate()
     return dur

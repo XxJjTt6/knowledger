@@ -1,4 +1,4 @@
-"""飞书渠道入口：用长连接把"知识账本"机器人接到 Harness 上。
+"""飞书渠道入口：用长连接把"驭知"机器人（飞书测试应用显示名：知识账本）接到 Harness 上。
 
 用法（在 knowledger 目录下）：
     .venv/Scripts/python app_feishu.py                 # 使用 .env 里配置的模型
@@ -59,7 +59,7 @@ def main() -> int:
         .register_p2_im_message_receive_v1(channel.on_message) \
         .register_p2_card_action_trigger(lambda d: P2CardActionTriggerResponse(channel.on_card_action(d))) \
         .build()
-    print(f"知识账本已启动｜卡片 {len(kb.cards)} 张（{cards_dir.relative_to(ROOT)}）｜"
+    print(f"驭知已启动｜卡片 {len(kb.cards)} 张（{cards_dir.relative_to(ROOT)}）｜"
           f"{'离线模式' if args.offline else '在线模式'}｜今天按 {today} 计｜知识版本 {engine.kb_ver}")
     lark.ws.Client(app_id, secret, event_handler=handler, log_level=lark.LogLevel.INFO).start()
     return 0

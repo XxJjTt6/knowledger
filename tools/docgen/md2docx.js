@@ -182,7 +182,7 @@ while (i < lines.length) {
 flush();
 
 const doc = new Document({
-  creator: "知识账本", title: "知识账本 · 参赛文档",
+  creator: "驭知 Rein", title: "驭知 Rein · 参赛文档",
   styles: {
     default: { document: { run: { font: FONT, size: 21, color: INK } } },
     paragraphStyles: [

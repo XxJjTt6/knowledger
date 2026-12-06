@@ -53,20 +53,20 @@ def main() -> int:
         old.unlink()
     (OUT.parent / "知识账本_赛题05_提交包.zip").unlink(missing_ok=True)
     readme = "\n".join(["提交内容",
-                        "01_说明文档：知识账本_参赛文档.pdf（Word 版同名 .docx）",
+                        "01_说明文档：驭知_参赛文档.pdf（Word 版同名 .docx）",
                         "02_demo：knowledger/ 完整可运行代码，运行方式见 knowledger/README.md",
-                        "03_演示视频：知识账本_演示视频.mp4",
+                        "03_演示视频：驭知_演示视频.mp4",
                         "代码仓库：https://github.com/XxJjTt6/knowledger", ""])
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("00_提交说明.txt", readme)
-        for n in ("知识账本_参赛文档.pdf", "知识账本_参赛文档.docx"):
+        for n in ("驭知_参赛文档.pdf", "驭知_参赛文档.docx"):
             if (OUT.parent / n).exists():
                 z.write(OUT.parent / n, f"01_说明文档/{n}")
         for f in files:
             if (ROOT / f).exists():
                 z.write(ROOT / f, f"02_demo/knowledger/{f}")
-        if (OUT.parent / "知识账本_演示视频.mp4").exists():
-            z.write(OUT.parent / "知识账本_演示视频.mp4", "03_演示视频/知识账本_演示视频.mp4")
+        if (OUT.parent / "驭知_演示视频.mp4").exists():
+            z.write(OUT.parent / "驭知_演示视频.mp4", "03_演示视频/驭知_演示视频.mp4")
     mb = os.path.getsize(bundle) / 1024 / 1024
     print(f"提交包 → {bundle}（{mb:.1f} MB，{'未超过' if mb <= 100 else '超过'} 100 MB 上限）")
     return 0
