@@ -1,0 +1,6 @@
+# 只在生成结果图、PDF 检查与演示视频时需要（核心系统不依赖）
+matplotlib>=3.8
+pymupdf>=1.24
+pillow>=10.0
+imageio-ffmpeg>=0.5
+edge-tts>=7.0
